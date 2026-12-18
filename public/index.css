@@ -1,0 +1,76 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap');
+
+:root{
+        
+    --Neutral-900: hsl(0, 0%, 7%);
+    --Neutral-800: hsl(0, 0%, 15%);
+    --Neutral-500: hsl(240, 3%, 46%);
+    --Neutral-400: hsl(240, 1%, 59%);
+    --Neutral-0: hsl(0, 0%, 100%);
+
+    /* Blue */
+    --Blue-600: hsl(214, 100%, 55%);
+    --Blue-400: hsl(210, 100%, 65%);
+    /* Red */
+    --Red-500: hsl(354, 63%, 57%);
+    /* Green */
+    --Green-500: hsl(140, 63%, 57%);
+    /* Yellow */
+    --Yellow-400: hsl(49, 85%, 70%);
+    /* Body-Copy */
+    --Font-size-labels: 16px;
+    /* Font */
+    --Family: "Sora", sans-serif;
+    --weight-regular: 400;
+    --weight-semiBold: 600;
+    --weight-bold: 700;
+}
+*{
+    box-sizing: border-box;
+    font-family: var(--Family);
+}
+body{
+    padding: 40px 80px;
+    margin: 0;
+    background-color: var(--Neutral-900);
+}
+.grey{
+    color: var(--Neutral-500);
+}
+.white-text{
+    color: var(--Neutral-0);
+}
+.weight-400{
+    font-weight: var(--weight-regular);
+}
+.weight-600{
+    font-weight: var(--weight-semiBold);
+}
+.weight-700{
+    font-weight: var(--weight-bold);
+}
+.d-flex{
+    display: flex;
+}
+.space-between{
+    display: flex;
+    justify-content: space-between;
+}
+.center-flex{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.w-70{
+    width: 70%;
+
+}
+.w-35{
+    width: 32%;
+}
+.d-none{
+    display: none;
+}
+.center-align{
+    text-align: center;
+}
