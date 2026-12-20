@@ -309,4 +309,12 @@ export default{
     border: 1px solid var(--Neutral-800);
     border-radius: 10px;
   }
+  #textArea{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
 </style>
