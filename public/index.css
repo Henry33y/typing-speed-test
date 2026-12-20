@@ -40,6 +40,12 @@ body{
 .white-text{
     color: var(--Neutral-0);
 }
+.green-text{
+    color: var(--Green-500);
+}
+.red-text{
+    color: var(--Red-500);
+}
 .weight-400{
     font-weight: var(--weight-regular);
 }

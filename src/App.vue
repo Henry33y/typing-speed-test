@@ -15,6 +15,8 @@ export default{
       textData: "",
       started: false,
       userInput: "",
+      personalBest: 0,
+      testCompleted: false,
     }
   },
   methods: {
@@ -53,7 +55,6 @@ export default{
     },
     handleStop(){
       clearInterval(this.timer)
-      this.time = 60
       this.timer = null
       this.started = false
     },
@@ -62,6 +63,11 @@ export default{
       this.handleDifficultySelect(this.selectedDifficulty)
       this.handleStart()
     },
+    calculatewpm(){
+      const elapsedTime = 60 - this.time
+      this.wpm = elapsedTime > 0 ? Math.round((this.correctChars / 5) / (elapsedTime / 60)) : 0
+    },
+
     handleInput(){
       const expectedText = this.textData.text
       const typedText = this.userInput
@@ -75,9 +81,8 @@ export default{
 
       this.accuracy = typedText.length > 0 ? Math.round((this.correctChars/typedText.length) * 100) : 0
 
-      const elapsedTime = 60 - this.time
-      this.wpm = elapsedTime > 0 ? Math.round((this.correctChars / 5) / (elapsedTime / 60)) : 0
-
+      this.calculatewpm()
+      
       if (
         this.selectedMode === "passage" &&
         this.userInput.length >= this.textData.text.length
@@ -95,9 +100,12 @@ export default{
       this.incorrectChars = 0
 
       this.time = this.selectedMode == 'timed' ? 60 : 0
+      this.testCompleted = false
     },
     handleTimeup(){
+      this.calculatewpm()
       this.handleStop()
+      this.testCompleted = true
     }
   },
   mounted(){
@@ -153,12 +161,27 @@ export default{
           {{ char }}
         </span>
       </div>
-      <div><textarea id="textArea" ref="textArea" autofocus v-model="userInput" @input="handleInput"></textarea></div>
+      <div><textarea id="textArea" ref="textArea" autofocus :disabled="testCompleted" v-model="userInput" @input="handleInput"></textarea></div>
       <div id="restartSection" class="center-flex">
         <button id="restartBtn" class="white-text" @click="handleRestart">Restart
           <img id="restartIcon" src="\assets\images\icon-restart.svg" alt="">
         </button>
       </div>
+    </div>
+    <div id="resultsContainer" v-show="testCompleted" class="center-flex">
+      <div><img src="\assets\images\icon-completed.svg" alt="completed icon"></div>
+      <div>
+        <h1 class="white-text">Test Complete!</h1>
+        <p class="grey">Solid run. Keep pushing to beat your high score.</p>
+      </div>
+      <div id="statContainer" class="d-flex gap">
+        <div class="statCard"><p class="grey">WPM:</p><p class="white-text weight-700">{{wpm}}</p></div>
+        <div class="statCard"><p class="grey">Accuracy:</p><p class="white-text weight-700">{{accuracy}}%</p></div>
+        <div class="statCard"><p class="grey">Characters</p><p class="grey weight-700"><span class="green-text">{{correctChars}}</span>/<span class="red-text">{{incorrectChars}}</span></p></div>
+      </div>
+      <div><button class="goAgainBtn d-flex gap" @click="handleRestart">Go Again 
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20"><path fill="hsl(0, 0%, 7%)" d="M1.563 1.281h.949c.246 0 .422.211.422.457l-.07 3.446a8.6 8.6 0 0 1 7.277-3.868c4.816 0 8.718 3.938 8.718 8.72-.035 4.816-3.937 8.683-8.718 8.683a8.86 8.86 0 0 1-5.871-2.215.446.446 0 0 1 0-.633l.703-.703c.14-.14.386-.14.562 0 1.23 1.09 2.813 1.723 4.606 1.723A6.88 6.88 0 0 0 17.03 10c0-3.797-3.093-6.89-6.89-6.89-2.813 0-5.203 1.687-6.293 4.078l4.43-.106c.245 0 .456.176.456.422v.95c0 .245-.21.421-.421.421h-6.75a.406.406 0 0 1-.422-.422v-6.75c0-.21.175-.422.422-.422"/></svg>
+      </button></div>
     </div>
   </main>
 
@@ -183,6 +206,9 @@ export default{
 <style scoped>
   header{
     margin-bottom: 40px;
+  }
+  main{
+    position: relative;
   }
   .heading-options-container{
     border-bottom: 1px solid var(--Neutral-800);
@@ -249,5 +275,27 @@ export default{
   .incorrect{
     color: var(--Red-500);
     text-decoration: underline;
+  }
+  #resultsContainer{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--Neutral-900);
+    flex-direction: column;
+    text-align: center;
+  }
+  .goAgainBtn{
+    font-size: 1.05em;
+    background-color: var(--Neutral-0);
+    border: 0;
+    padding: 10px 15px;
+    border-radius: 5px;
+    margin-top: 25px;
+  }
+  .statCard{
+    border: 1px solid var(--Neutral-800);
+    border-radius: 10px;
   }
 </style>
