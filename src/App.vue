@@ -10,13 +10,14 @@ export default{
       incorrectChars: 0,
       time: 60,
       timer: null,
-      selectedDifficulty: "hard",
+      selectedDifficulty: "medium",
       selectedMode: "timed",
       textData: "",
       started: false,
       userInput: "",
       personalBest: 0,
       testCompleted: false,
+      elapsedTime: 0,
     }
   },
   methods: {
@@ -44,6 +45,8 @@ export default{
 
       if(this.selectedMode === 'timed'){
         this.timer = setInterval(()=>{
+          this.elapsedTime++
+
           this.time--
           if (this.time <= 0) {
             this.time = 0
@@ -64,8 +67,7 @@ export default{
       this.handleStart()
     },
     calculatewpm(){
-      const elapsedTime = 60 - this.time
-      this.wpm = elapsedTime > 0 ? Math.round((this.correctChars / 5) / (elapsedTime / 60)) : 0
+      this.wpm = this.elapsedTime > 0 ? Math.round((this.correctChars / 5) / (this.elapsedTime / 60)) : 0
     },
 
     handleInput(){
@@ -83,10 +85,7 @@ export default{
 
       this.calculatewpm()
       
-      if (
-        this.selectedMode === "passage" &&
-        this.userInput.length >= this.textData.text.length
-      ) {
+      if (this.userInput.length >= this.textData.text.length) {
         this.handleTimeup()
       }
     },
@@ -99,13 +98,25 @@ export default{
       this.correctChars = 0
       this.incorrectChars = 0
 
+      this.elapsedTime = 0
       this.time = this.selectedMode == 'timed' ? 60 : 0
+
       this.testCompleted = false
     },
     handleTimeup(){
       this.calculatewpm()
       this.handleStop()
       this.testCompleted = true
+    },
+    keepFocus(){
+      if(this.started && !this.testCompleted){
+        this.$refs.textArea.focus()
+      }
+    },
+    handleBackspacePress(e){
+      if(e.key === "Backspace"){
+        e.preventDefault()
+      }
     }
   },
   mounted(){
@@ -161,7 +172,7 @@ export default{
           {{ char }}
         </span>
       </div>
-      <div><textarea id="textArea" ref="textArea" autofocus :disabled="testCompleted" v-model="userInput" @input="handleInput"></textarea></div>
+      <div><textarea id="textArea" ref="textArea" autofocus :disabled="testCompleted" @blur="keepFocus" v-model="userInput" @input="handleInput" @keydown="handleBackspacePress"></textarea></div>
       <div id="restartSection" class="center-flex">
         <button id="restartBtn" class="white-text" @click="handleRestart">Restart
           <img id="restartIcon" src="\assets\images\icon-restart.svg" alt="">
