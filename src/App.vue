@@ -43,18 +43,18 @@ export default{
         this.$refs.textArea.focus()
       })
 
-      if(this.selectedMode === 'timed'){
-        this.timer = setInterval(()=>{
-          this.elapsedTime++
-
+      this.timer = setInterval(()=>{
+        this.elapsedTime++
+          
+        if(this.selectedMode === 'timed'){
           this.time--
           if (this.time <= 0) {
             this.time = 0
             this.handleTimeup()
           }
           
-        }, 1000)
-      }
+        }
+      }, 1000)
     },
     handleStop(){
       clearInterval(this.timer)
