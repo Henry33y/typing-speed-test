@@ -15,9 +15,13 @@ export default{
       textData: "",
       started: false,
       userInput: "",
-      personalBest: 0,
+      personalBest: {wpm: 0, accuracy: 0},
       testCompleted: false,
       elapsedTime: 0,
+      timeRemaining: 0,
+      enableBackspace: false,
+      showPersonalBest: false,
+      showBaseline: false,
     }
   },
   methods: {
@@ -102,9 +106,22 @@ export default{
       this.time = this.selectedMode == 'timed' ? 60 : 0
 
       this.testCompleted = false
+      this.showPersonalBest = false
     },
     handleTimeup(){
       this.calculatewpm()
+      if (this.wpm > this.personalBest.wpm) {
+        this.personalBest = {
+          wpm: this.wpm,
+          accuracy: this.accuracy,
+        }
+        localStorage.setItem('typingPersonalBest', JSON.stringify(this.personalBest))
+        this.showPersonalBest = true
+      }else{
+        this.showPersonalBest = false
+
+      }
+      this.timeRemaining = this.time
       this.handleStop()
       this.testCompleted = true
     },
@@ -114,13 +131,26 @@ export default{
       }
     },
     handleBackspacePress(e){
-      if(e.key === "Backspace"){
+      if(e.key === "Backspace" && !this.enableBackspace){
         e.preventDefault()
+      }
+    },
+    handleOutsideClick(e){
+      if(e.target.id === 'overlay'){
+        this.handleStart()
       }
     }
   },
   mounted(){
     this.handleDifficultySelect(this.selectedDifficulty)
+
+    const savedBest = localStorage.getItem('typingPersonalBest')
+
+    if (savedBest) {
+      this.personalBest = JSON.parse(savedBest)
+    }
+
+    window.addEventListener('click', this.handleOutsideClick)
   },
   beforeUnmount(){
     this.handleStop()
@@ -135,7 +165,7 @@ export default{
     </div>
     <div class="personalBest-container">
       <img src="\assets\images\icon-personal-best.svg" alt="personal best icon" style="margin-right: 10px">
-      <span class="grey">Personal best: <span class="small white-text">92 WPM</span></span>
+      <span class="grey">Personal best: <span class="small white-text">{{personalBest.wpm}} WPM</span></span>
     </div>
   </header>
   <main>
@@ -146,6 +176,11 @@ export default{
         <div class="grey">Time: <span class="white-text weight-700">0:{{ time }}</span></div>
       </div>
       <div class="d-flex w-60 gap grey">
+        <div class="grey switch">
+          <span>Backspace</span>
+          <input type="checkbox" name="" id="backSpaceToggleBtn" v-model="enableBackspace">
+          <span id="slider"></span>
+        </div>
         <div class="grey">Difficulty: 
           <button @click="handleDifficultySelect('easy')" class="difficulty option-btn m-right" :class="{selected: selectedDifficulty == 'easy'}">Easy</button>
           <button @click="handleDifficultySelect('medium')" class="difficulty option-btn m-right" :class="{selected: selectedDifficulty == 'medium'}">Medium</button>
@@ -179,18 +214,35 @@ export default{
         </button>
       </div>
     </div>
-    <div id="resultsContainer" v-show="testCompleted" class="center-flex">
+    <div id="resultsContainer" v-show="testCompleted && !showPersonalBest" class="center-flex">
       <div><img src="\assets\images\icon-completed.svg" alt="completed icon"></div>
       <div>
         <h1 class="white-text">Test Complete!</h1>
         <p class="grey">Solid run. Keep pushing to beat your high score.</p>
       </div>
+      <div id="statContainer2" class="d-flex gap">
+        <div class="statCard"><p class="grey">WPM:</p><p class="white-text weight-700">{{wpm}}</p></div>
+        <div class="statCard"><p class="grey">Accuracy:</p><p class="white-text weight-700">{{accuracy}}%</p></div>
+        <div class="statCard"><p class="grey">Characters</p><p class="grey weight-700"><span class="green-text">{{correctChars}}</span>/<span class="red-text">{{incorrectChars}}</span></p></div>
+        <div class="statCard" v-show="selectedMode === 'timed'"><p class="grey">Time Remaining:</p><p class="white-text weight-700">{{timeRemaining}}s</p></div>
+      </div>
+      <div><button class="goAgainBtn d-flex gap" @click="handleRestart">Go Again 
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20"><path fill="hsl(0, 0%, 7%)" d="M1.563 1.281h.949c.246 0 .422.211.422.457l-.07 3.446a8.6 8.6 0 0 1 7.277-3.868c4.816 0 8.718 3.938 8.718 8.72-.035 4.816-3.937 8.683-8.718 8.683a8.86 8.86 0 0 1-5.871-2.215.446.446 0 0 1 0-.633l.703-.703c.14-.14.386-.14.562 0 1.23 1.09 2.813 1.723 4.606 1.723A6.88 6.88 0 0 0 17.03 10c0-3.797-3.093-6.89-6.89-6.89-2.813 0-5.203 1.687-6.293 4.078l4.43-.106c.245 0 .456.176.456.422v.95c0 .245-.21.421-.421.421h-6.75a.406.406 0 0 1-.422-.422v-6.75c0-.21.175-.422.422-.422"/></svg>
+      </button></div>
+    </div>
+    <div id="showPersonalBestContainer" v-show="testCompleted && showPersonalBest" class="center-flex">
+      <div><img src="\assets\images\icon-completed.svg" alt="completed icon"></div>
+      <div>
+        <h1 class="white-text">High Score Smashed!</h1>
+        <p class="grey">You're getting faster. That was incredible typing.</p>
+      </div>
       <div id="statContainer" class="d-flex gap">
         <div class="statCard"><p class="grey">WPM:</p><p class="white-text weight-700">{{wpm}}</p></div>
         <div class="statCard"><p class="grey">Accuracy:</p><p class="white-text weight-700">{{accuracy}}%</p></div>
         <div class="statCard"><p class="grey">Characters</p><p class="grey weight-700"><span class="green-text">{{correctChars}}</span>/<span class="red-text">{{incorrectChars}}</span></p></div>
+        <div class="statCard" v-show="selectedMode === 'timed'"><p class="grey">Time Remaining:</p><p class="white-text weight-700">{{timeRemaining}}s</p></div>
       </div>
-      <div><button class="goAgainBtn d-flex gap" @click="handleRestart">Go Again 
+      <div><button class="goAgainBtn d-flex gap" @click="handleRestart">Beat this Score 
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 20 20"><path fill="hsl(0, 0%, 7%)" d="M1.563 1.281h.949c.246 0 .422.211.422.457l-.07 3.446a8.6 8.6 0 0 1 7.277-3.868c4.816 0 8.718 3.938 8.718 8.72-.035 4.816-3.937 8.683-8.718 8.683a8.86 8.86 0 0 1-5.871-2.215.446.446 0 0 1 0-.633l.703-.703c.14-.14.386-.14.562 0 1.23 1.09 2.813 1.723 4.606 1.723A6.88 6.88 0 0 0 17.03 10c0-3.797-3.093-6.89-6.89-6.89-2.813 0-5.203 1.687-6.293 4.078l4.43-.106c.245 0 .456.176.456.422v.95c0 .245-.21.421-.421.421h-6.75a.406.406 0 0 1-.422-.422v-6.75c0-.21.175-.422.422-.422"/></svg>
       </button></div>
     </div>
@@ -297,6 +349,16 @@ export default{
     flex-direction: column;
     text-align: center;
   }
+  #showPersonalBestContainer{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--Neutral-900);
+    flex-direction: column;
+    text-align: center;
+  }
   .goAgainBtn{
     font-size: 1.05em;
     background-color: var(--Neutral-0);
@@ -317,4 +379,5 @@ export default{
     height: 1px;
     opacity: 0;
   }
+  
 </style>

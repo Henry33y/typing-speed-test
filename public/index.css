@@ -33,6 +33,7 @@ body{
     padding: 40px 80px;
     margin: 0;
     background-color: var(--Neutral-900);
+    min-height: 100vh;
 }
 .grey{
     color: var(--Neutral-500);
